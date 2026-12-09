@@ -1,4 +1,4 @@
-const CACHE_NAME = "shakti-verse-2-0-0";
+const CACHE_NAME = "shakti-verse-2-1-0";
 
 const FILES = [
   "./",
@@ -39,7 +39,10 @@ self.addEventListener("fetch", event => {
   const request = event.request;
   const url = new URL(request.url);
 
-  if (request.method !== "GET" || url.origin !== self.location.origin) {
+  if (
+    request.method !== "GET" ||
+    url.origin !== self.location.origin
+  ) {
     return;
   }
 
@@ -57,7 +60,9 @@ self.addEventListener("fetch", event => {
       return fetch(request).then(response => {
         if (response && response.status === 200) {
           const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+          caches.open(CACHE_NAME).then(cache =>
+            cache.put(request, copy)
+          );
         }
         return response;
       }).catch(() => {
