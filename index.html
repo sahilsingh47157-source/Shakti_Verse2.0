@@ -10,7 +10,7 @@
 <link rel="icon" href="./icon-512.png" type="image/png">
 
 <style>
-:root {
+:root{
  --glass:rgba(255,255,255,.11);
  --border:rgba(255,255,255,.22);
  --text:#f4fff7;
@@ -25,8 +25,7 @@ body{
 }
 body:before{
  content:"";position:fixed;inset:0;z-index:-2;
- background:
- linear-gradient(#061b10a6,#061b10c9),
+ background:linear-gradient(#061b10a6,#061b10c9),
  url("https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1800&q=85")
  center/cover no-repeat;
 }
@@ -62,6 +61,19 @@ h2{font-size:17px;margin:0 0 14px}
 .count strong{display:block;font-size:27px}
 .count span{font-size:11px;color:var(--muted)}
 .today{text-align:center}
+.date-range{
+ display:grid;grid-template-columns:1fr 1fr;gap:10px;
+ margin:0 0 20px;text-align:left;
+}
+.date-box{
+ padding:13px 10px;border-radius:14px;background:#0002;
+ border:1px solid var(--border);
+}
+.date-box span{display:block;font-size:10px;letter-spacing:1px;color:var(--muted);margin-bottom:6px}
+.date-box strong{font-size:14px;color:var(--accent)}
+.duration{
+ font-size:11px;color:var(--muted);margin-top:9px;text-align:center;
+}
 #dayNumber{font-size:52px;font-weight:900;color:var(--accent)}
 #dayStatus{font-size:13px;color:var(--muted);margin:3px 0 17px}
 .actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
@@ -87,10 +99,13 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 .overlay.show{display:flex}
 .dialog{max-width:370px;width:100%;padding:23px;background:#173b2b;color:white;border-radius:22px;text-align:center}
 .dialog p{color:#d8e8dc;line-height:1.5;font-size:14px}
+@media(max-width:360px){
+ .date-box strong{font-size:12px}
+}
 </style>
 </head>
-<body>
 
+<body>
 <main class="app">
 <header>
  <div class="brand">DISCIPLINE • CONSISTENCY • POWER</div>
@@ -114,6 +129,19 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 
 <section class="card today">
  <div id="challengeLabel">YOUR CHALLENGE</div>
+
+ <div class="date-range">
+  <div class="date-box">
+   <span id="startLabel">START DATE</span>
+   <strong id="startDate">5 December 2026</strong>
+  </div>
+  <div class="date-box">
+   <span id="endLabel">END DATE</span>
+   <strong id="endDate">14 March 2027</strong>
+  </div>
+ </div>
+ <div class="duration" id="durationText">100 DAYS • 5 DEC 2026 – 14 MAR 2027</div>
+
  <div id="dayNumber">Day 1</div>
  <div id="dayStatus">One day. One step. Keep going.</div>
  <div class="actions">
@@ -151,11 +179,12 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
   </select>
  </div>
  <div class="settings-row">
-  <span id="versionLabel">Version 2.0.0</span>
+  <span id="versionLabel">Version 2.1.0</span>
   <button class="secondary" id="checkBtn">Check updates</button>
  </div>
  <div class="note" id="updateStatus" aria-live="polite">App is ready.</div>
 </section>
+
 <footer>Shakti_Verse2.0 • BUILD YOUR BEST SELF</footer>
 </main>
 
@@ -174,11 +203,12 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:12px}
 "use strict";
 
 const START=new Date(2026,11,5);
+const END=new Date(2027,2,14);
 const TOTAL=100;
 const KEY="shakti_verse2_progress";
 const THEME="shakti_verse2_theme";
 const LANG="shakti_verse2_lang";
-const VERSION="2.0.0";
+const VERSION="2.1.0";
 const $=id=>document.getElementById(id);
 
 const words={
@@ -194,7 +224,9 @@ const words={
   before:"Your challenge starts on 5 December 2026.",
   finished:"Your 100-day journey is complete!",
   hours:"HOURS",minutes:"MINUTES",seconds:"SECONDS",
-  completed:"completed",ready:"App is ready.",locked:"This day is locked"
+  completed:"completed",ready:"App is ready.",locked:"This day is locked",
+  start:"START DATE",end:"END DATE",
+  duration:"100 DAYS • 5 DEC 2026 – 14 MAR 2027"
  },
  hi:{
   subtitle:"आपके 100 दिनों के बदलाव का सफर",
@@ -208,7 +240,9 @@ const words={
   before:"चुनौती 5 दिसंबर 2026 से शुरू होगी।",
   finished:"आपके 100 दिन पूरे हो गए!",
   hours:"घंटे",minutes:"मिनट",seconds:"सेकंड",
-  completed:"पूरे हुए",ready:"ऐप तैयार है।",locked:"यह दिन लॉक है"
+  completed:"पूरे हुए",ready:"ऐप तैयार है।",locked:"यह दिन लॉक है",
+  start:"शुरुआत की तारीख",end:"अंतिम तारीख",
+  duration:"100 दिन • 5 दिसंबर 2026 – 14 मार्च 2027"
  },
  hinglish:{
   subtitle:"Aapke 100 days transformation ka safar",
@@ -222,40 +256,67 @@ const words={
   before:"Challenge 5 December 2026 ko start hoga.",
   finished:"Aapke 100 days complete ho gaye!",
   hours:"HOURS",minutes:"MINUTES",seconds:"SECONDS",
-  completed:"complete",ready:"App ready hai.",locked:"Ye day locked hai"
+  completed:"complete",ready:"App ready hai.",locked:"Ye day locked hai",
+  start:"START DATE",end:"END DATE",
+  duration:"100 DAYS • 5 DEC 2026 – 14 MAR 2027"
  }
 };
 
 let lang=localStorage.getItem(LANG)||"en";
+if(!words[lang])lang="en";
+
 let done=loadProgress();
 let waitingWorker=null;
 
 function loadProgress(){
  try{
   const data=JSON.parse(localStorage.getItem(KEY)||"[]");
-  return Array.isArray(data)?[...new Set(data.filter(n=>Number.isInteger(n)&&n>=1&&n<=TOTAL))]:[];
+  return Array.isArray(data)
+   ?[...new Set(data.filter(n=>Number.isInteger(n)&&n>=1&&n<=TOTAL))]
+   :[];
  }catch{return []}
 }
-function save(){localStorage.setItem(KEY,JSON.stringify(done))}
-function t(key){return (words[lang]||words.en)[key]||words.en[key]}
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(done));
+}
+
+function t(key){
+ return (words[lang]||words.en)[key]||words.en[key];
+}
+
 function today(){
  const d=new Date();
  return new Date(d.getFullYear(),d.getMonth(),d.getDate());
 }
-function challengeDay(){return Math.floor((today()-START)/86400000)+1}
+
+function challengeDay(){
+ return Math.floor((today()-START)/86400000)+1;
+}
+
+function formatDate(date){
+ const locale=lang==="hi"?"hi-IN":"en-IN";
+ return date.toLocaleDateString(locale,{
+  day:"numeric",month:"long",year:"numeric"
+ });
+}
 
 function updateClock(){
  const now=new Date();
+
  $("time").textContent=now.toLocaleTimeString("en-IN",{
   hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true
  });
+
  $("date").textContent=now.toLocaleDateString(
   lang==="hi"?"hi-IN":"en-IN",
   {weekday:"long",day:"numeric",month:"long",year:"numeric"}
  );
+
  const midnight=new Date(now);
  midnight.setHours(24,0,0,0);
  const left=Math.max(0,midnight-now);
+
  $("hours").textContent=String(Math.floor(left/3600000)).padStart(2,"0");
  $("minutes").textContent=String(Math.floor(left/60000)%60).padStart(2,"0");
  $("seconds").textContent=String(Math.floor(left/1000)%60).padStart(2,"0");
@@ -266,13 +327,29 @@ function render(){
  const active=Math.min(Math.max(day,1),TOTAL);
  const todayDone=done.includes(active);
 
- $("dayNumber").textContent=day<1?"Not Started":day>TOTAL?"100/100":"Day "+day;
- $("dayStatus").textContent=day<1?t("before"):day>TOTAL?t("finished"):todayDone?t("done"):t("waiting");
+ $("startDate").textContent=formatDate(START);
+ $("endDate").textContent=formatDate(END);
+ $("durationText").textContent=t("duration");
+
+ if(day<1){
+  $("dayNumber").textContent="Not Started";
+ }else if(day>TOTAL){
+  $("dayNumber").textContent="Day 100/100";
+ }else{
+  $("dayNumber").textContent="Day "+day;
+ }
+
+ $("dayStatus").textContent=
+  day<1?t("before"):
+  day>TOTAL?t("finished"):
+  todayDone?t("done"):t("waiting");
+
  $("completeBtn").disabled=day<1||day>TOTAL||todayDone;
  $("undoBtn").disabled=!todayDone;
 
  const count=done.length;
  const percent=Math.round(count/TOTAL*100);
+
  $("completedText").textContent=count+" / 100 "+t("completed");
  $("percentText").textContent=percent+"%";
  $("bar").style.width=percent+"%";
@@ -284,16 +361,21 @@ function render(){
   const b=document.createElement("button");
   b.className="day";
   b.textContent=i;
+
   if(done.includes(i))b.classList.add("done");
   if(i===active&&day>=1&&day<=TOTAL)b.classList.add("current");
+
   if(i>day){
    b.classList.add("locked");
    b.disabled=true;
    b.title=t("locked");
   }else{
    b.addEventListener("click",()=>{
-    done=done.includes(i)?done.filter(n=>n!==i):[...done,i];
-    save();render();
+    done=done.includes(i)
+     ?done.filter(n=>n!==i)
+     :[...done,i];
+    save();
+    render();
    });
   }
   grid.appendChild(b);
@@ -302,31 +384,63 @@ function render(){
 
 function applyLanguage(){
  const ids={
-  subtitle:"subtitle",countTitle:"count",challengeLabel:"challenge",
-  completeBtn:"complete",undoBtn:"undo",progressTitle:"progress",
-  trackerTitle:"tracker",settingsTitle:"settings",themeLabel:"appearance",
-  languageLabel:"language",checkBtn:"check",hoursLabel:"hours",
-  minutesLabel:"minutes",secondsLabel:"seconds"
+  subtitle:"subtitle",
+  countTitle:"count",
+  challengeLabel:"challenge",
+  completeBtn:"complete",
+  undoBtn:"undo",
+  progressTitle:"progress",
+  trackerTitle:"tracker",
+  settingsTitle:"settings",
+  themeLabel:"appearance",
+  languageLabel:"language",
+  checkBtn:"check",
+  hoursLabel:"hours",
+  minutesLabel:"minutes",
+  secondsLabel:"seconds",
+  startLabel:"start",
+  endLabel:"end"
  };
- Object.entries(ids).forEach(([id,key])=>$(id).textContent=t(key));
- $("themeBtn").textContent=document.body.classList.contains("light")?t("dark"):t("light");
+
+ Object.entries(ids).forEach(([id,key])=>{
+  $(id).textContent=t(key);
+ });
+
+ $("themeBtn").textContent=
+  document.body.classList.contains("light")?t("dark"):t("light");
+
  $("versionLabel").textContent="Version "+VERSION;
- render();updateClock();
+ render();
+ updateClock();
 }
 
 $("completeBtn").addEventListener("click",()=>{
  const d=challengeDay();
- if(d>=1&&d<=TOTAL&&!done.includes(d)){done.push(d);save();render()}
+ if(d>=1&&d<=TOTAL&&!done.includes(d)){
+  done.push(d);
+  save();
+  render();
+ }
 });
+
 $("undoBtn").addEventListener("click",()=>{
- done=done.filter(n=>n!==challengeDay());save();render()
+ done=done.filter(n=>n!==challengeDay());
+ save();
+ render();
 });
+
 $("themeBtn").addEventListener("click",()=>{
  document.body.classList.toggle("light");
- localStorage.setItem(THEME,document.body.classList.contains("light")?"light":"dark");
+ localStorage.setItem(
+  THEME,
+  document.body.classList.contains("light")?"light":"dark"
+ );
  applyLanguage();
 });
-if(localStorage.getItem(THEME)==="light")document.body.classList.add("light");
+
+if(localStorage.getItem(THEME)==="light"){
+ document.body.classList.add("light");
+}
 
 $("language").value=lang;
 $("language").addEventListener("change",e=>{
@@ -335,49 +449,86 @@ $("language").addEventListener("change",e=>{
  applyLanguage();
 });
 
-function showUpdate(){ $("updateOverlay").classList.add("show") }
-function hideUpdate(){ $("updateOverlay").classList.remove("show") }
+function showUpdate(){
+ $("updateOverlay").classList.add("show");
+}
+function hideUpdate(){
+ $("updateOverlay").classList.remove("show");
+}
+
 $("later").addEventListener("click",hideUpdate);
+
 $("updateNow").addEventListener("click",()=>{
- if(waitingWorker)waitingWorker.postMessage({type:"SKIP_WAITING"});
+ if(waitingWorker){
+  waitingWorker.postMessage({type:"SKIP_WAITING"});
+ }
 });
 
-if("serviceWorker" in navigator && location.protocol==="https:"){
- navigator.serviceWorker.register("./service-worker.js").then(reg=>{
+$("checkBtn").addEventListener("click",async()=>{
+ $("updateStatus").textContent="Checking for updates...";
+
+ if(!("serviceWorker" in navigator)){
+  $("updateStatus").textContent="Service Worker not supported.";
+  return;
+ }
+
+ try{
+  const reg=await navigator.serviceWorker.getRegistration("./");
+  if(!reg){
+   $("updateStatus").textContent="App service worker not found.";
+   return;
+  }
+
+  await reg.update();
+
+  if(reg.waiting&&navigator.serviceWorker.controller){
+   waitingWorker=reg.waiting;
+   $("updateStatus").textContent="Update available.";
+   showUpdate();
+  }else{
+   $("updateStatus").textContent="No new update found.";
+  }
+ }catch{
+  $("updateStatus").textContent="Update check needs internet.";
+ }
+});
+
+if("serviceWorker" in navigator&&location.protocol==="https:"){
+ navigator.serviceWorker.register("./service-worker.js")
+ .then(reg=>{
   function checkWaiting(){
    if(reg.waiting&&navigator.serviceWorker.controller){
-    waitingWorker=reg.waiting;showUpdate();
+    waitingWorker=reg.waiting;
+    showUpdate();
    }
   }
+
   checkWaiting();
 
   reg.addEventListener("updatefound",()=>{
    const worker=reg.installing;
    if(!worker)return;
+
    worker.addEventListener("statechange",()=>{
     if(worker.state==="installed"&&navigator.serviceWorker.controller){
-     waitingWorker=reg.waiting||worker;showUpdate();
+     waitingWorker=reg.waiting||worker;
+     showUpdate();
     }
    });
   });
 
-  $("checkBtn").addEventListener("click",async()=>{
-   $("updateStatus").textContent="Checking for updates...";
-   try{
-    await reg.update();checkWaiting();
-    $("updateStatus").textContent=reg.waiting?"Update available.":"No new update found.";
-   }catch{
-    $("updateStatus").textContent="Update check needs internet.";
+  setInterval(()=>reg.update().catch(()=>{}),3600000);
+
+  document.addEventListener("visibilitychange",()=>{
+   if(document.visibilityState==="visible"){
+    reg.update().catch(()=>{});
    }
   });
-
-  setInterval(()=>reg.update().catch(()=>{}),3600000);
-  document.addEventListener("visibilitychange",()=>{
-   if(document.visibilityState==="visible")reg.update().catch(()=>{});
-  });
- }).catch(()=>{
+ })
+ .catch(()=>{
   $("updateStatus").textContent="PWA setup failed. Check website.";
  });
+
  navigator.serviceWorker.addEventListener("controllerchange",()=>{
   location.reload();
  });
@@ -385,9 +536,10 @@ if("serviceWorker" in navigator && location.protocol==="https:"){
  $("updateStatus").textContent="PWA needs the HTTPS website.";
 }
 
-$("updateStatus").textContent=t("ready");
 applyLanguage();
+$("updateStatus").textContent=t("ready");
 updateClock();
+
 setInterval(updateClock,1000);
 setInterval(render,30000);
 </script>
