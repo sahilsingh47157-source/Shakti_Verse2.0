@@ -1,14 +1,15 @@
 {
   "id": "./",
-  "name": "Shakti_Verse2.0 - 100 Days Challenge",
-  "short_name": "Shakti_Verse2.0",
-  "description": "Your 100 Days Transformation Journey",
+  "name": "Shakti_Verse2.0",
+  "short_name": "Shakti Verse",
+  "description": "100 Days Challenge",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#10251d",
   "theme_color": "#10251d",
+  "lang": "en",
   "icons": [
     {
       "src": "./icon-512.png",
