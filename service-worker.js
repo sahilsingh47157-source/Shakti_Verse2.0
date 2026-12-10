@@ -1,5 +1,4 @@
-const CACHE_NAME = "shakti-verse-2-2-0";
-
+const CACHE = "shakti-verse-v3";
 const FILES = [
   "./",
   "./index.html",
@@ -10,62 +9,48 @@ const FILES = [
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(FILES))
+    caches.open(CACHE).then(cache => cache.addAll(FILES))
   );
-});
-
-self.addEventListener("message", event => {
-  if (event.data && event.data.type === "SKIP_WAITING") {
-    self.skipWaiting();
-  }
 });
 
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys =>
       Promise.all(
-        keys
-          .filter(key =>
-            key.startsWith("shakti-verse-") &&
-            key !== CACHE_NAME
-          )
-          .map(key => caches.delete(key))
+        keys.filter(k => k.startsWith("shakti-verse-") && k !== CACHE)
+        .map(k => caches.delete(k))
       )
     ).then(() => self.clients.claim())
   );
 });
 
-self.addEventListener("fetch", event => {
-  const request = event.request;
-  const url = new URL(request.url);
+self.addEventListener("message", event => {
+  if (event.data?.type === "SKIP_WAITING") self.skipWaiting();
+});
 
-  if (request.method !== "GET" || url.origin !== self.location.origin) {
-    return;
-  }
+self.addEventListener("fetch", event => {
+  const req = event.request;
+  const url = new URL(req.url);
+
+  if (req.method !== "GET" || url.origin !== location.origin) return;
 
   if (url.pathname.endsWith("/version.json")) {
-    event.respondWith(
-      fetch(request).catch(() => caches.match(request))
-    );
+    event.respondWith(fetch(req).catch(() => caches.match(req)));
     return;
   }
 
   event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
-
-      return fetch(request).then(response => {
-        if (response && response.status === 200) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
+    caches.match(req).then(cached =>
+      cached || fetch(req).then(res => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(req, copy));
         }
-        return response;
-      }).catch(() => {
-        if (request.mode === "navigate") {
-          return caches.match("./index.html");
-        }
-        return new Response("Offline", {status:503});
-      });
-    })
+        return res;
+      }).catch(() => req.mode === "navigate"
+        ? caches.match("./index.html")
+        : new Response("Offline", {status:503})
+      )
+    )
   );
 });
