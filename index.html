@@ -9,243 +9,524 @@
 <link rel="manifest" href="./manifest.json">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;color:white;background:linear-gradient(#071b18aa,#071b18dd),url('https://images.unsplash.com/photo-1448375240586-882707db888b?w=1200') center/cover fixed;min-height:100vh;padding:16px}
-header{text-align:center;padding:18px}
-h1{margin:5px;color:#b9f6d0}
-.card{background:#ffffff18;backdrop-filter:blur(16px);border:1px solid #ffffff35;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 25px #0003}
-button,select,input,textarea{font:inherit;border:0;border-radius:10px;padding:11px;margin:4px}
+body{
+ margin:0;padding:14px;font-family:Arial,sans-serif;color:white;
+ min-height:100vh;
+ background:linear-gradient(#071b18aa,#071b18dd),
+ url('https://images.unsplash.com/photo-1448375240586-882707db888b?w=1200') center/cover fixed;
+}
+header{text-align:center;padding:16px 5px}
+h1{color:#b9f6d0;margin:5px}
+h2{font-size:19px}
+.card{
+ background:#ffffff19;backdrop-filter:blur(16px);
+ border:1px solid #ffffff40;border-radius:18px;
+ padding:16px;margin:12px 0;box-shadow:0 8px 24px #0003;
+}
+button,input,textarea,select{
+ font:inherit;border:0;border-radius:10px;padding:11px;margin:4px;
+}
 button{background:#b9f6d0;color:#10251d;font-weight:bold;cursor:pointer}
-input,textarea,select{background:#ffffffdf;color:#17251e;max-width:100%}
-textarea{width:100%;min-height:90px}
+button:disabled{opacity:.35;cursor:not-allowed}
+input,textarea,select{background:#fff;color:#17251d;max-width:100%}
+textarea{width:100%;min-height:100px;resize:vertical}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
-.day{padding:10px 2px;background:#ffffff20;color:white;border:1px solid #ffffff40}
+.day{padding:10px 1px;background:#ffffff20;color:white;border:1px solid #ffffff40}
 .done{background:#63d69b;color:#10251d}
-.muted{opacity:.75;font-size:13px}
 .bar{height:12px;background:#ffffff30;border-radius:20px;overflow:hidden}
-#fill{height:100%;width:0;background:#79e6a9}
+#fill{height:100%;width:0;background:#79e6a9;transition:width .3s}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.small{font-size:13px;opacity:.8}
+.stat{font-size:22px;font-weight:bold;color:#b9f6d0}
+.habit-row{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:5px 0}
+.habit-row span{flex:1}
+.danger{background:#ffd0d0;color:#641919}
+footer{text-align:center;padding:20px;font-size:12px;opacity:.7}
 </style>
 </head>
 <body>
+
 <header>
 <h1>🌲 Shakti_Verse2.0</h1>
-<div>100 Days • Build Your Best Self</div>
-<h2 id="clock">Loading...</h2>
+<div id="tagline"></div>
+<h2 id="clock">--:--:--</h2>
 <div id="date"></div>
 </header>
 
 <section class="card">
-<h2>🔥 100 Days Challenge</h2>
+<h2 id="challengeTitle"></h2>
 <div id="dayInfo"></div>
+<p id="startInfo" class="small"></p>
 <div class="bar"><div id="fill"></div></div>
-<p id="percent">0% Complete</p>
+<p id="percent">0%</p>
 <div class="row">
-<span id="count">0 / 100 Days</span>
-<span id="countdown"></span>
+<span id="count"></span>
+<span id="remaining"></span>
+</div>
+<div class="row">
+<div><div class="small" id="streakLabel"></div><div class="stat" id="streak">0</div></div>
+<div><div class="small" id="bestLabel"></div><div class="stat" id="best">0</div></div>
 </div>
 </section>
 
 <section class="card">
-<h3>📅 Daily Progress</h3>
+<h2 id="calendarTitle"></h2>
 <div class="grid" id="days"></div>
-<p class="muted">Tap a day to complete or undo it. Future days are locked.</p>
+<p class="small" id="calendarHelp"></p>
 </section>
 
 <section class="card">
-<h3>✨ Daily Motivation</h3>
+<h2 id="quoteTitle"></h2>
 <p id="quote"></p>
 </section>
 
 <section class="card">
-<h3>✅ My Habits</h3>
-<input id="habitName" placeholder="Add a new habit">
-<button onclick="addHabit()">Add Habit</button>
+<h2 id="habitTitle"></h2>
+<div class="row">
+<input id="habitName" placeholder="Add a habit">
+<button id="addHabitBtn" onclick="addHabit()"></button>
+</div>
 <div id="habits"></div>
 </section>
 
 <section class="card">
-<h3>📝 Daily Diary</h3>
+<h2 id="diaryTitle"></h2>
 <textarea id="note" placeholder="Write your thoughts..."></textarea>
-<button onclick="saveNote()">Save Note</button>
+<div class="row">
+<button id="saveNoteBtn" onclick="saveNote()"></button>
 <span id="saved"></span>
+</div>
 </section>
 
 <section class="card">
-<h3>🏆 Achievements</h3>
+<h2 id="badgeTitle"></h2>
 <div id="badges"></div>
 </section>
 
 <section class="card">
-<h3>📊 Weekly Report</h3>
+<h2 id="weeklyTitle"></h2>
 <div id="weekly"></div>
 </section>
 
 <section class="card">
-<h3>⚙️ Settings</h3>
+<h2 id="settingsTitle"></h2>
+<p id="languageLabel"></p>
+<select id="language" onchange="setLanguage(this.value)">
+<option value="en">English</option>
+<option value="hi">हिन्दी</option>
+<option value="hinglish">Hinglish</option>
+</select>
+<p id="themeLabel"></p>
 <select id="theme" onchange="setTheme(this.value)">
-<option value="forest">Forest Theme</option>
+<option value="forest">Forest</option>
 <option value="snow">Kashmir Snow</option>
 <option value="midnight">Midnight</option>
 <option value="aurora">Aurora</option>
 </select>
-<select id="language" onchange="localStorage.setItem('shakti_verse2_lang',this.value)">
-<option value="en">English</option>
-<option value="hi">Hindi</option>
-<option value="hinglish">Hinglish</option>
-</select>
 <br>
-<button onclick="backup()">⬇ Backup</button>
-<button onclick="document.getElementById('restore').click()">⬆ Restore</button>
+<button id="backupBtn" onclick="backup()"></button>
+<button id="restoreBtn" onclick="document.getElementById('restore').click()"></button>
 <input hidden type="file" id="restore" accept=".json" onchange="restoreBackup(event)">
-<button onclick="checkUpdate()">Check Updates</button>
-<p id="version">Version 3.0.0</p>
+<button id="updateBtn" onclick="checkUpdate()"></button>
+<p id="version">Version 3.2.0</p>
 </section>
 
-<div id="updateBox" class="card" hidden>
-<h3>New update available!</h3>
-<button onclick="applyUpdate()">Update Now</button>
-</div>
+<section class="card" id="updateBox" hidden>
+<h2 id="updateTitle"></h2>
+<button id="updateNow" onclick="applyUpdate()"></button>
+</section>
+
+<footer>Shakti_Verse2.0 • Keep Growing 🌱</footer>
 
 <script>
-const START=Date.UTC(2026,11,5),TOTAL=100;
+"use strict";
+
+/* APP SETTINGS */
+const VERSION="3.2.0";
+const START=new Date(2026,11,5);
+const TOTAL=100;
 const KEY="shakti_verse2_progress";
 const NOTE="shakti_verse2_diary";
 const HAB="shakti_verse2_habits";
 const LOG="shakti_verse2_habit_logs";
-const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
-const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-let done=[...new Set(get(KEY,[]))];
+const THEME="shakti_verse2_theme";
+const LANG="shakti_verse2_lang";
+
+/* SAFE LOCAL STORAGE */
+function get(key,fallback){
+ try{
+  const value=JSON.parse(localStorage.getItem(key));
+  return value===null?fallback:value;
+ }catch{return fallback}
+}
+function put(key,value){
+ try{localStorage.setItem(key,JSON.stringify(value));}
+ catch(e){alert("Storage unavailable. Please export a backup.");}
+}
+function localDay(date=new Date()){
+ return Math.floor((new Date(date.getFullYear(),date.getMonth(),date.getDate())-START)/86400000)+1;
+}
+
+/* EXISTING DATA */
+let done=[...new Set(get(KEY,[]))]
+ .map(Number).filter(n=>Number.isInteger(n)&&n>=1&&n<=100);
 let notes=get(NOTE,{});
 let habits=get(HAB,[]);
 let logs=get(LOG,{});
-let day=Math.floor((Date.now()-START)/86400000)+1;
-let today=Math.max(1,Math.min(100,day));
-const quotes=[
-"Small steps every day create big changes.",
-"Discipline beats temporary motivation.",
-"Your future is built by today's actions.",
-"Keep going. Progress takes time.",
-"Be consistent. Believe in yourself."
-];
+let lang=localStorage.getItem(LANG)||"en";
+let theme=localStorage.getItem(THEME)||"forest";
+let today=localDay();
 
-function update(){
-let now=new Date();
-document.getElementById("clock").textContent=now.toLocaleTimeString();
-document.getElementById("date").textContent=now.toDateString();
-document.getElementById("dayInfo").textContent=day<1?"Challenge starts soon":day>100?"Challenge completed!":"Today is Day "+today;
-let n=done.length,p=Math.round(n);
-document.getElementById("fill").style.width=p+"%";
-document.getElementById("percent").textContent=p+"% Complete";
-document.getElementById("count").textContent=n+" / 100 Days";
-let left=Math.max(0,100-day);
-document.getElementById("countdown").textContent=left+" days left";
-document.getElementById("days").innerHTML=Array.from({length:100},(_,i)=>{
-let d=i+1;
-return `<button class="day ${done.includes(d)?'done':''}" ${d>today?'disabled':''} onclick="toggle(${d})">${d}</button>`;
-}).join("");
-document.getElementById("quote").textContent=quotes[(Math.max(0,day-1))%quotes.length];
-let streak=0;
-for(let d=today;d>0&&done.includes(d);d--)streak++;
-if(!streak&&today>1)for(let d=today-1;d>0&&done.includes(d);d--)streak++;
-document.getElementById("dayInfo").textContent+=" • Current streak: "+streak;
-document.getElementById("badges").textContent=[7,14,30,50,75,100].map(x=>n>=x?"🏅 "+x+" Days":"🔒 "+x+" Days").join(" | ");
-document.getElementById("weekly").textContent="Last 7 challenge days: "+Array.from({length:7},(_,i)=>today-i).filter(d=>d>0&&done.includes(d)).length+" completed";
-renderHabits();
+/* TRANSLATIONS */
+const W={
+en:{
+tag:"100 Days • Build Your Best Self",
+challenge:"🔥 100 Days Challenge",
+calendar:"📅 Daily Progress",
+help:"Tap a day to complete or undo. Future days are locked.",
+quoteTitle:"✨ Daily Motivation",habit:"✅ My Habits",
+add:"Add Habit",habitPlaceholder:"Write a new habit",
+diary:"📝 Daily Diary",notePlaceholder:"Write your thoughts...",
+save:"Save Note",saved:"Saved ✓",badges:"🏆 Achievements",
+weekly:"📊 Weekly Report",settings:"⚙️ Settings",
+language:"Language",theme:"Theme",backup:"⬇ Backup",
+restore:"⬆ Restore",update:"Check Updates",
+updateTitle:"New update available!",updateNow:"Update Now",
+left:"days left",days:"Days",streak:"Current streak",
+best:"Best streak",start:"Start: 5 December 2026",
+soon:"Challenge starts soon!",finished:"Challenge completed!",
+day:"Today is Day",week:"Completed in last 7 challenge days",
+quote:["Small steps create big changes.","Discipline beats temporary motivation.","Your future is built by today's actions.","Keep going. Progress takes time.","Be consistent. Believe in yourself."],
+noUpdate:"No new update found.",invalid:"Invalid backup file.",
+restored:"Backup restored!",confirmDelete:"Delete this habit?",
+empty:"No habits added yet.",locked:"Future days are locked.",
+selectDay:"Selected Day",report:"Weekly completed days"
+},
+hi:{
+tag:"100 दिन • खुद का बेहतर रूप बनाएं",
+challenge:"🔥 100 दिनों की चुनौती",
+calendar:"📅 रोज़ की प्रगति",
+help:"दिन पूरा करने या वापस करने के लिए टैप करें। आगे के दिन लॉक हैं।",
+quoteTitle:"✨ आज की प्रेरणा",habit:"✅ मेरी आदतें",
+add:"आदत जोड़ें",habitPlaceholder:"नई आदत लिखें",
+diary:"📝 रोज़ की डायरी",notePlaceholder:"अपने विचार लिखें...",
+save:"नोट सेव करें",saved:"सेव हो गया ✓",badges:"🏆 उपलब्धियाँ",
+weekly:"📊 साप्ताहिक रिपोर्ट",settings:"⚙️ सेटिंग्स",
+language:"भाषा",theme:"थीम",backup:"⬇ बैकअप",
+restore:"⬆ रिस्टोर",update:"अपडेट चेक करें",
+updateTitle:"नया अपडेट उपलब्ध है!",updateNow:"अभी अपडेट करें",
+left:"दिन बाकी",days:"दिन",streak:"लगातार पूरे दिन",
+best:"सबसे लंबी स्ट्रीक",start:"शुरुआत: 5 दिसंबर 2026",
+soon:"चुनौती जल्द शुरू होगी!",finished:"चुनौती पूरी हुई!",
+day:"आज चुनौती का दिन",week:"पिछले 7 चुनौती दिनों में पूरे दिन",
+quote:["हर दिन के छोटे कदम बड़ा बदलाव लाते हैं।","अनुशासन प्रेरणा से ज्यादा मजबूत है।","आपका भविष्य आज के काम से बनता है।","लगे रहो, प्रगति में समय लगता है।","नियमित रहो और खुद पर भरोसा रखो।"],
+noUpdate:"कोई नया अपडेट नहीं मिला।",invalid:"गलत बैकअप फाइल।",
+restored:"बैकअप वापस आ गया!",confirmDelete:"यह आदत हटाएं?",
+empty:"अभी कोई आदत नहीं जोड़ी गई।",locked:"आगे के दिन लॉक हैं।",
+selectDay:"चुना हुआ दिन",report:"पिछले 7 दिनों की प्रगति"
+},
+hinglish:{
+tag:"100 Days • Apna Best Version Banao",
+challenge:"🔥 100 Days Challenge",
+calendar:"📅 Daily Progress",
+help:"Day complete ya undo karne ke liye tap karo. Future days locked hain.",
+quoteTitle:"✨ Aaj ki Motivation",habit:"✅ Meri Habits",
+add:"Add Habit",habitPlaceholder:"Nayi habit likho",
+diary:"📝 Daily Diary",notePlaceholder:"Apne thoughts likho...",
+save:"Note Save Karo",saved:"Saved ✓",badges:"🏆 Achievements",
+weekly:"📊 Weekly Report",settings:"⚙️ Settings",
+language:"Language",theme:"Theme",backup:"⬇ Backup",
+restore:"⬆ Restore",update:"Check Updates",
+updateTitle:"New update available!",updateNow:"Update Now",
+left:"days baaki",days:"Days",streak:"Current streak",
+best:"Best streak",start:"Start: 5 December 2026",
+soon:"Challenge jaldi shuru hoga!",finished:"Challenge complete!",
+day:"Aaj Day",week:"Last 7 challenge days completed",
+quote:["Har din ka chhota step bada change lata hai.","Discipline motivation se zyada strong hai.","Future aaj ke actions se banta hai.","Keep going, progress mein time lagta hai.","Consistent raho, khud par bharosa rakho."],
+noUpdate:"Koi new update nahi mila.",invalid:"Invalid backup file.",
+restored:"Backup restore ho gaya!",confirmDelete:"Ye habit delete karein?",
+empty:"Abhi koi habit add nahi hui.",locked:"Future days locked hain.",
+selectDay:"Selected Day",report:"Last 7 days progress"
 }
-function toggle(d){
-if(d>today)return;
-done=done.includes(d)?done.filter(x=>x!==d):[...done,d];
-put(KEY,done);update();
+};
+const t=k=>W[lang]?.[k]??W.en[k]??k;
+const el=id=>document.getElementById(id);
+const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+/* LANGUAGE */
+function setLanguage(value){
+ lang=W[value]?value:"en";
+ localStorage.setItem(LANG,lang);
+ document.documentElement.lang=lang==="hi"?"hi":"en";
+ render();
+ clock();
 }
+
+/* THEMES */
+function setTheme(value){
+ theme=["forest","snow","midnight","aurora"].includes(value)?value:"forest";
+ localStorage.setItem(THEME,theme);
+ const backgrounds={
+ forest:"linear-gradient(#071b18aa,#071b18dd)",
+ snow:"linear-gradient(#28465aaa,#28465add)",
+ midnight:"linear-gradient(#080b20aa,#080b20ee)",
+ aurora:"linear-gradient(#183b43aa,#18233eee)"
+ };
+ document.body.style.background=
+ backgrounds[theme]+",url('https://images.unsplash.com/photo-1448375240586-882707db888b?w=1200') center/cover fixed";
+ el("theme").value=theme;
+}
+
+/* STREAK CALCULATION */
+function streakFrom(end){
+ let count=0;
+ for(let d=end;d>0&&done.includes(d);d--)count++;
+ return count;
+}
+function streakData(){
+ let current=streakFrom(done.includes(today)?today:today-1);
+ let best=0,run=0;
+ for(let d=1;d<=TOTAL;d++){
+  if(done.includes(d)){run++;best=Math.max(best,run);}
+  else run=0;
+ }
+ return {current,best};
+}
+
+/* MAIN RENDER */
+function render(){
+ const map={
+ tagline:"tag",challengeTitle:"challenge",
+ calendarTitle:"calendar",calendarHelp:"help",
+ quoteTitle:"quoteTitle",habitTitle:"habit",
+ addHabitBtn:"add",diaryTitle:"diary",
+ saveNoteBtn:"save",badgeTitle:"badges",
+ weeklyTitle:"weekly",settingsTitle:"settings",
+ languageLabel:"language",themeLabel:"theme",
+ backupBtn:"backup",restoreBtn:"restore",
+ updateBtn:"update",updateTitle:"updateTitle",
+ updateNow:"updateNow"
+ };
+ Object.entries(map).forEach(([id,key])=>el(id).textContent=t(key));
+
+ el("habitName").placeholder=t("habitPlaceholder");
+ el("note").placeholder=t("notePlaceholder");
+ el("language").value=lang;
+ el("theme").value=theme;
+
+ if(today<1)el("dayInfo").textContent=t("soon");
+ else if(today>TOTAL)el("dayInfo").textContent=t("finished");
+ else el("dayInfo").textContent=t("day")+" "+today;
+
+ el("startInfo").textContent=t("start");
+
+ const count=done.length;
+ el("fill").style.width=count+"%";
+ el("percent").textContent=Math.round(count/TOTAL*100)+"%";
+ el("count").textContent=count+" / "+TOTAL+" "+t("days");
+ el("remaining").textContent=Math.max(0,TOTAL-today)+" "+t("left");
+
+ const streak=streakData();
+ el("streakLabel").textContent=t("streak");
+ el("bestLabel").textContent=t("best");
+ el("streak").textContent=streak.current;
+ el("best").textContent=streak.best;
+
+ el("days").innerHTML=Array.from({length:TOTAL},(_,i)=>{
+  const d=i+1;
+  const locked=d>today;
+  return `<button class="day ${done.includes(d)?"done":""}" ${locked?"disabled":""} onclick="toggleDay(${d})">${d}</button>`;
+ }).join("");
+
+ el("quote").textContent=t("quote")[(Math.max(0,today-1))%t("quote").length];
+
+ el("badges").innerHTML=[7,14,30,50,75,100].map(n=>
+  `<span style="display:inline-block;padding:7px">${count>=n?"🏅":"🔒"} ${n} ${t("days")}</span>`
+ ).join("");
+
+ const weekDays=Array.from({length:7},(_,i)=>today-i)
+  .filter(d=>d>=1&&d<=TOTAL);
+ const weekCount=weekDays.filter(d=>done.includes(d)).length;
+ el("weekly").textContent=t("report")+": "+weekCount+" / "+weekDays.length;
+
+ renderHabits();
+}
+
+/* DAILY TRACKER */
+function toggleDay(d){
+ if(d>today||d<1||d>TOTAL)return;
+ done=done.includes(d)?done.filter(x=>x!==d):[...done,d];
+ put(KEY,done);
+ render();
+}
+
+/* HABITS */
 function addHabit(){
-let name=document.getElementById("habitName").value.trim();
-if(!name||habits.length>=20)return;
-habits.push({id:Date.now(),name});put(HAB,habits);
-document.getElementById("habitName").value="";renderHabits();
+ const name=el("habitName").value.trim();
+ if(!name)return;
+ if(habits.length>=20){alert("Maximum 20 habits");return;}
+ habits.push({id:Date.now(),name});
+ put(HAB,habits);
+ el("habitName").value="";
+ renderHabits();
 }
 function renderHabits(){
-let key=String(today),log=logs[key]||[];
-document.getElementById("habits").innerHTML=habits.map(h=>
-`<label style="display:block;padding:6px"><input type="checkbox" ${log.includes(h.id)?'checked':''} onchange="habitToggle(${h.id},this.checked)"> ${h.name} <button onclick="removeHabit(${h.id})">×</button></label>`
-).join("");
+ const log=logs[String(today)]||[];
+ if(!habits.length){
+  el("habits").textContent=t("empty");
+  return;
+ }
+ el("habits").innerHTML=habits.map(h=>{
+  const id=Number(h.id);
+  return `<div class="habit-row">
+   <input type="checkbox" ${log.includes(id)?"checked":""}
+   onchange="habitToggle(${id},this.checked)">
+   <span>${escapeHTML(h.name)}</span>
+   <button class="danger" onclick="removeHabit(${id})">×</button>
+  </div>`;
+ }).join("");
 }
 function habitToggle(id,checked){
-let a=logs[String(today)]||[];
-logs[String(today)]=checked?[...new Set([...a,id])]:a.filter(x=>x!==id);
-put(LOG,logs);
+ let list=logs[String(today)]||[];
+ logs[String(today)]=checked?
+ [...new Set([...list,id])]:list.filter(x=>x!==id);
+ put(LOG,logs);
 }
-function removeHabit(id){habits=habits.filter(h=>h.id!==id);put(HAB,habits);renderHabits()}
+function removeHabit(id){
+ if(!confirm(t("confirmDelete")))return;
+ habits=habits.filter(h=>Number(h.id)!==id);
+ put(HAB,habits);
+ renderHabits();
+}
+
+/* DIARY */
 function saveNote(){
-notes[String(today)]=document.getElementById("note").value;
-put(NOTE,notes);document.getElementById("saved").textContent="Saved ✓";
+ notes[String(today)]=el("note").value;
+ put(NOTE,notes);
+ el("saved").textContent=t("saved");
 }
-document.getElementById("note").value=notes[String(today)]||"";
-function setTheme(t){
-let backgrounds={
-forest:"linear-gradient(#071b18aa,#071b18dd)",
-snow:"linear-gradient(#28465aaa,#28465add)",
-midnight:"linear-gradient(#080b20aa,#080b20ee)",
-aurora:"linear-gradient(#183b43aa,#18233eee)"
-};
-document.body.style.background=backgrounds[t]+",url('https://images.unsplash.com/photo-1448375240586-882707db888b?w=1200') center/cover fixed";
-localStorage.setItem("shakti_verse2_theme",t);
-}
+el("note").addEventListener("input",()=>{
+ notes[String(today)]=el("note").value;
+ put(NOTE,notes);
+ el("saved").textContent="";
+});
+
+/* BACKUP */
 function backup(){
-let data={app:"Shakti_Verse2.0",version:"3.0.0",done,notes,habits,logs};
-let a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
-a.href=url;a.download="shakti-verse-backup.json";a.click();
-setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const data={
+ app:"Shakti_Verse2.0",version:VERSION,
+ done,notes,habits,logs,
+ theme,language:lang
+ };
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="Shakti-Verse-Backup.json";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
 }
-function restoreBackup(e){
-let f=e.target.files[0];if(!f)return;
-let r=new FileReader();
-r.onload=()=>{
-try{
-let x=JSON.parse(r.result);
-if(x.app!=="Shakti_Verse2.0")throw Error();
-done=[...new Set([...done,...(x.done||[])])];
-notes={...notes,...(x.notes||{})};
-habits=[...habits,...(x.habits||[])].slice(0,20);
-logs={...logs,...(x.logs||{})};
-put(KEY,done);put(NOTE,notes);put(HAB,habits);put(LOG,logs);
-document.getElementById("note").value=notes[String(today)]||"";
-update();alert("Backup restored!");
-}catch{alert("Invalid backup file")}
-};r.readAsText(f);
+
+/* RESTORE */
+function restoreBackup(event){
+ const file=event.target.files[0];
+ if(!file)return;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const x=JSON.parse(reader.result);
+   if(x.app!=="Shakti_Verse2.0"||!Array.isArray(x.done)||
+      !Array.isArray(x.habits)||typeof x.notes!=="object"||
+      typeof x.logs!=="object")throw Error("Invalid");
+
+   const imported=x.done.map(Number)
+    .filter(d=>Number.isInteger(d)&&d>=1&&d<=TOTAL);
+   done=[...new Set([...done,...imported])];
+
+   notes={...notes,...x.notes};
+   const ids=new Set(habits.map(h=>Number(h.id)));
+   x.habits.forEach(h=>{
+    if(h&&typeof h.name==="string"&&!ids.has(Number(h.id))&&habits.length<20){
+     habits.push({id:Number(h.id)||Date.now()+habits.length,name:h.name.slice(0,100)});
+     ids.add(Number(h.id));
+    }
+   });
+   Object.entries(x.logs).forEach(([day,values])=>{
+    if(/^\d+$/.test(day)&&Array.isArray(values)){
+     logs[day]=[...new Set([...(logs[day]||[]),...values])];
+    }
+   });
+
+   put(KEY,done);put(NOTE,notes);put(HAB,habits);put(LOG,logs);
+   el("note").value=notes[String(today)]||"";
+   render();
+   alert(t("restored"));
+  }catch{alert(t("invalid"))}
+ };
+ reader.readAsText(file);
+ event.target.value="";
 }
+
+/* CLOCK */
+function clock(){
+ const now=new Date();
+ el("clock").textContent=now.toLocaleTimeString();
+ el("date").textContent=now.toLocaleDateString(
+  lang==="hi"?"hi-IN":"en-IN",
+  {weekday:"long",year:"numeric",month:"long",day:"numeric"}
+ );
+}
+
+/* SERVICE WORKER UPDATES */
 let waitingWorker=null;
-if("serviceWorker" in navigator){
-navigator.serviceWorker.register("./service-worker.js").then(reg=>{
-if(reg.waiting){waitingWorker=reg.waiting;document.getElementById("updateBox").hidden=false}
-reg.addEventListener("updatefound",()=>{
-let w=reg.installing;
-w.addEventListener("statechange",()=>{
-if(w.state==="installed"&&navigator.serviceWorker.controller){
-waitingWorker=w;document.getElementById("updateBox").hidden=false;
-}
-});
-});
-});
-navigator.serviceWorker.addEventListener("controllerchange",()=>location.reload());
-}
 async function checkUpdate(){
-if(!("serviceWorker" in navigator))return alert("Updates unavailable");
-let reg=await navigator.serviceWorker.getRegistration();
-if(reg){await reg.update();if(reg.waiting){waitingWorker=reg.waiting;document.getElementById("updateBox").hidden=false}else alert("No new update found.")}
+ if(!("serviceWorker" in navigator)){
+  alert("Service Worker not supported");return;
+ }
+ try{
+  const reg=await navigator.serviceWorker.getRegistration();
+  if(!reg){alert("Service worker not registered");return;}
+  await reg.update();
+  if(reg.waiting){
+   waitingWorker=reg.waiting;
+   el("updateBox").hidden=false;
+  }else alert(t("noUpdate"));
+ }catch{alert("Update check failed. Try again online.");}
 }
 function applyUpdate(){
-if(waitingWorker)waitingWorker.postMessage({type:"SKIP_WAITING"});
+ if(waitingWorker)waitingWorker.postMessage({type:"SKIP_WAITING"});
 }
-let savedTheme=localStorage.getItem("shakti_verse2_theme")||"forest";
-document.getElementById("theme").value=savedTheme;
-setTheme(savedTheme);
-update();
-setInterval(updateClock,1000);
-function updateClock(){
-let n=new Date();
-document.getElementById("clock").textContent=n.toLocaleTimeString();
-document.getElementById("date").textContent=n.toDateString();
+if("serviceWorker" in navigator){
+ navigator.serviceWorker.register("./service-worker.js").then(reg=>{
+  if(reg.waiting){
+   waitingWorker=reg.waiting;
+   el("updateBox").hidden=false;
+  }
+  reg.addEventListener("updatefound",()=>{
+   const worker=reg.installing;
+   if(!worker)return;
+   worker.addEventListener("statechange",()=>{
+    if(worker.state==="installed"&&navigator.serviceWorker.controller){
+     waitingWorker=worker;
+     el("updateBox").hidden=false;
+    }
+   });
+  });
+ }).catch(()=>{});
+
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{
+  location.reload();
+ });
 }
+
+/* START APP */
+el("note").value=notes[String(today)]||"";
+el("language").value=lang;
+setTheme(theme);
+render();
+clock();
+setInterval(clock,1000);
 </script>
 </body>
 </html>
